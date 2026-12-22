@@ -1,0 +1,28 @@
+{
+  "name": "last-seat",
+  "version": "1.0.0",
+  "description": "Last Seat \u2014 Seat every guest around the table so all neighbor rules turn green!",
+  "license": "MIT",
+  "author": "Akay24",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Akay24/last-seat.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:portals": "npm run build && node scripts/build-portals.mjs all",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}
