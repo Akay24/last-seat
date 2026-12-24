@@ -1,3 +1,4 @@
+import { addAmbientBackdrop, burstFX } from '../ui/GameFX';
 import Phaser from 'phaser';
 import { audioManager } from '../audio/AudioManager';
 import { GAME_CONSTANTS, GameState, PALETTE, SCENES } from '../config/constants';
@@ -15,6 +16,8 @@ export class GameScene extends Phaser.Scene {
   private selected = -1; private level = 1; private score = 0; private moves = 0;
   constructor() { super(SCENES.GAME); }
   public create(): void {
+    addAmbientBackdrop(this, PALETTE.accent, 14);
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (this.state === 'PLAYING') burstFX(this, p.x, p.y, PALETTE.accent, 12); });
     this.state = 'PLAYING'; this.level = 1; this.score = 0;
     this.gfx = this.add.graphics();
     this.hudText = this.add.text(20, 18, '', { fontFamily: GAME_CONSTANTS.MONO_FAMILY, fontSize: '14px', fontStyle: 'bold', color: PALETTE.accentCss }).setResolution(getTextResolution()).setDepth(5);
