@@ -16,13 +16,14 @@ export class GameScene extends Phaser.Scene {
   private selected = -1; private level = 1; private score = 0; private moves = 0;
   constructor() { super(SCENES.GAME); }
   public create(): void {
+    this.cameras.main.setBackgroundColor(PALETTE.bgDeep);
     addAmbientBackdrop(this, PALETTE.accent, 14);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (this.state === 'PLAYING') burstFX(this, p.x, p.y, PALETTE.accent, 12); });
     this.state = 'PLAYING'; this.level = 1; this.score = 0;
     this.gfx = this.add.graphics();
     this.hudText = this.add.text(20, 18, '', { fontFamily: GAME_CONSTANTS.MONO_FAMILY, fontSize: '14px', fontStyle: 'bold', color: PALETTE.accentCss }).setResolution(getTextResolution()).setDepth(5);
     const pBtn = this.add.text(this.scale.width - 22, 22, '⏸', { fontSize: '22px', color: '#f8fafc' }).setOrigin(1, 0).setInteractive({ useHandCursor: true }).setDepth(5);
-    pBtn.on('pointerdown', (p: Phaser.Input.Pointer) => { p.event.stopPropagation(); this.pauseGame(); });
+    pBtn.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => { e.stopPropagation(); this.pauseGame(); });
     this.loadLevel();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (this.state !== 'PLAYING' || (p.x > this.scale.width - 70 && p.y < 70)) return;
@@ -70,7 +71,7 @@ export class GameScene extends Phaser.Scene {
   public resumeFromPause(): void { if (this.state !== 'PAUSED') return; this.state = 'PLAYING'; this.scene.resume(); this.expose(); }
   private render(): void {
     const { width, height } = this.scale; const cx = width / 2; const cy = height / 2 + 12;
-    const g = this.gfx; g.clear(); g.fillStyle(PALETTE.bgDeep, 1).fillRect(0, 0, width, height);
+    const g = this.gfx; g.clear(); 
     g.fillStyle(PALETTE.panel, 1).fillCircle(cx, cy, 68).lineStyle(3, PALETTE.accent, 0.5).strokeCircle(cx, cy, 68);
     const pts = this.seatPoints(); const names = ['A', 'B', 'C', 'D'];
     pts.forEach((pt, i) => {
@@ -79,7 +80,8 @@ export class GameScene extends Phaser.Scene {
       g.lineStyle(3, right ? 0x34d399 : PALETTE.accentLight, 0.9).strokeCircle(pt.x, pt.y, 34);
       this.labels[i].setPosition(pt.x, pt.y).setText(names[this.seats[i]]);
     });
-    this.hudText.setText(`TABLE ${this.level}/4 · TAP TWO GUESTS TO SWAP · SCORE ${formatScore(this.score)}`);
+    const targetStr = this.target.map((v, i) => `${['N', 'E', 'S', 'W'][i]}:${names[v]}`).join('  ');
+    this.hudText.setText(`TABLE ${this.level}/4 · TARGET  ${targetStr} · SCORE ${formatScore(this.score)}`);
   }
   private expose(): void { (window as unknown as Record<string, unknown>).__LAST_SEAT__ = { state: this.state, score: this.score, level: this.level }; }
 }
